@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hartford Moves — Reading Comprehension Quiz</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: #f4f4f0;
+    color: #1a1a1a;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  header {
+    background: #1F4E79;
+    color: #fff;
+    padding: 2rem 1.5rem 1.5rem;
+  }
+  header h1 { font-size: 1.6rem; font-weight: 500; margin-bottom: 4px; }
+  header p { font-size: 0.9rem; opacity: 0.75; }
+
+  .score-bar {
+    background: #fff;
+    border-bottom: 1px solid #ddd;
+    padding: 12px 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .score-num { font-size: 1.4rem; font-weight: 500; color: #1F4E79; min-width: 70px; }
+  .score-label { font-size: 0.85rem; color: #666; }
+
+  main { max-width: 760px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+  .section { margin-bottom: 2.5rem; }
+  .section-head {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #1F4E79;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 1rem;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #1F4E79;
+  }
+
+  .q-card {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 10px;
+  }
+  .q-text {
+    font-size: 0.95rem;
+    margin-bottom: 12px;
+    line-height: 1.6;
+  }
+  .q-num { font-weight: 500; color: #888; margin-right: 6px; }
+
+  /* True / False */
+  .tf-row { display: flex; gap: 8px; }
+  .tf-btn {
+    flex: 1;
+    padding: 8px 0;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: #333;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .tf-btn:hover { background: #f0f0f0; border-color: #aaa; }
+  .tf-btn.selected { border-color: #185FA5; color: #185FA5; font-weight: 500; }
+  .tf-btn.correct { background: #EAF3DE; border-color: #3B6D11; color: #27500A; font-weight: 500; }
+  .tf-btn.wrong   { background: #FCEBEB; border-color: #A32D2D; color: #791F1F; font-weight: 500; }
+  .tf-btn.reveal  { background: #EAF3DE; border-color: #3B6D11; color: #27500A; font-weight: 500; }
+
+  /* Multiple choice */
+  .mc-options { display: flex; flex-direction: column; gap: 6px; }
+  .mc-opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 13px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: #1a1a1a;
+    background: transparent;
+    text-align: left;
+    width: 100%;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .mc-opt:hover { background: #f5f5f5; border-color: #bbb; }
+  .mc-opt.selected { border-color: #185FA5; background: #E6F1FB; color: #0C447C; }
+  .mc-opt.correct  { background: #EAF3DE; border-color: #3B6D11; color: #27500A; }
+  .mc-opt.wrong    { background: #FCEBEB; border-color: #A32D2D; color: #791F1F; }
+  .mc-opt.reveal   { background: #EAF3DE; border-color: #3B6D11; color: #27500A; }
+  .opt-letter { font-weight: 500; min-width: 20px; flex-shrink: 0; }
+
+  /* Feedback */
+  .feedback {
+    font-size: 0.85rem;
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    display: none;
+    line-height: 1.5;
+  }
+  .fb-correct { background: #EAF3DE; color: #27500A; }
+  .fb-wrong   { background: #FCEBEB; color: #791F1F; }
+
+  /* Gap fill */
+  .wordbox {
+    background: #eef4fb;
+    border: 1px solid #b5d4f4;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    font-size: 0.88rem;
+    color: #0C447C;
+    line-height: 2;
+  }
+  .wordbox strong { color: #1F4E79; }
+  .gap-sentence {
+    font-size: 0.95rem;
+    line-height: 2.2;
+    margin-bottom: 6px;
+  }
+  .gap-input {
+    border: none;
+    border-bottom: 2px solid #aaa;
+    background: transparent;
+    font-size: 0.9rem;
+    color: #1a1a1a;
+    padding: 1px 4px;
+    width: 150px;
+    outline: none;
+    font-family: inherit;
+    transition: border-color 0.15s;
+  }
+  .gap-input:focus { border-bottom-color: #185FA5; }
+  .gap-input.correct { border-bottom-color: #3B6D11; color: #27500A; font-weight: 500; }
+  .gap-input.wrong   { border-bottom-color: #A32D2D; color: #791F1F; }
+
+  /* Buttons */
+  .check-btn {
+    margin-top: 12px;
+    padding: 8px 18px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: #333;
+    transition: background 0.12s;
+  }
+  .check-btn:hover { background: #f0f0f0; }
+
+  .reset-btn {
+    display: block;
+    margin: 2rem auto 3rem;
+    padding: 10px 24px;
+    border: 1px solid #bbb;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: #555;
+    transition: background 0.12s;
+  }
+  .reset-btn:hover { background: #f0f0f0; }
+
+  footer {
+    text-align: center;
+    font-size: 0.8rem;
+    color: #aaa;
+    padding: 1rem;
+    border-top: 1px solid #e0e0e0;
+  }
+
+  @media (max-width: 500px) {
+    .gap-input { width: 110px; }
+    header h1 { font-size: 1.3rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Hartford Moves — Reading Comprehension Quiz</h1>
+  <p>Marc Proulx &nbsp;·&nbsp; All 17 chapters &nbsp;·&nbsp; 30 points &nbsp;·&nbsp; EFL Year 8</p>
+</header>
+
+<div class="score-bar">
+  <div class="score-num" id="score-display">0 / 30</div>
+  <div class="score-label">Answer each question, then press "check" — your score updates live.</div>
+</div>
+
+<main>
+
+  <!-- PART A: TRUE / FALSE -->
+  <div class="section">
+    <div class="section-head">Part A &nbsp;·&nbsp; True or False? &nbsp;·&nbsp; 8 points (1 pt each)</div>
+    <div id="tf-questions"></div>
+  </div>
+
+  <!-- PART B: MULTIPLE CHOICE -->
+  <div class="section">
+    <div class="section-head">Part B &nbsp;·&nbsp; Multiple Choice &nbsp;·&nbsp; 12 points (2 pts each)</div>
+    <div id="mc-questions"></div>
+  </div>
+
+  <!-- PART C: GAP FILL -->
+  <div class="section">
+    <div class="section-head">Part C &nbsp;·&nbsp; Gap Fill &nbsp;·&nbsp; 10 points (1 pt each)</div>
+    <div class="wordbox">
+      <strong>Word box:</strong>&nbsp;
+      Bryant Park &nbsp;·&nbsp; California &nbsp;·&nbsp; Vine Street &nbsp;·&nbsp; Freedom Rides &nbsp;·&nbsp;
+      stop and search &nbsp;·&nbsp; Lalo &nbsp;·&nbsp; basketball &nbsp;·&nbsp; Angel &nbsp;·&nbsp;
+      South End &nbsp;·&nbsp; Mae Gibson &nbsp;·&nbsp; Matty &nbsp;·&nbsp; telenovela
+    </div>
+    <div id="gap-questions"></div>
+    <button class="check-btn" id="gap-check-btn" onclick="checkGaps()">Check gap fill</button>
+    <div id="gap-feedback" class="feedback"></div>
+  </div>
+
+  <button class="reset-btn" onclick="resetAll()">&#8635; Reset quiz</button>
+
+</main>
+
+<footer>Hartford Moves &copy; 2022 Marc Proulx / Cornelsen Verlag &nbsp;·&nbsp; Quiz for classroom use</footer>
+
+<script>
+const tfData = [
+  {
+    q: "Iris moves to Hartford with her parents after the death of her brother Matty.",
+    ans: true,
+    explain: "Correct! Matty's death is why the Quinn family left Weed, California and moved to Hartford."
+  },
+  {
+    q: "Iris's first fight at South End school is during a basketball game against Lalo.",
+    ans: false,
+    explain: "The fight was with Angel — first on the basketball court during PE, then in the cafeteria. Lalo is actually friendly to Iris. The answer is FALSE."
+  },
+  {
+    q: "Mrs. Gibson is Iris's elderly neighbour who asks her to help weed the garden.",
+    ans: true,
+    explain: "Correct! Mae Gibson lives near Iris on Vine Street and gets her to clear the weeds from her flower bed in chapter 2."
+  },
+  {
+    q: "Iris's uncle Vinnie is a firefighter who lives in Hartford.",
+    ans: false,
+    explain: "Uncle Vinnie is a policeman, not a firefighter. His job as a police officer is central to the debate about race and policing in the novel. The answer is FALSE."
+  },
+  {
+    q: "Lalo and Iris are partners for a Social Studies project on the Civil Rights Movement.",
+    ans: true,
+    explain: "Correct! In chapter 4 they are paired together and choose to report on the Freedom Rides."
+  },
+  {
+    q: "Kellyann puts the spray can and gloves into Iris's gym bag to get her into trouble.",
+    ans: true,
+    explain: "Correct! Kellyann uses Iris's broken locker to plant the evidence. The key clue is that Kellyann mentions 'gym bag' before Iris uses that word."
+  },
+  {
+    q: "Lalo proves Iris's innocence by sending a video recording to the media.",
+    ans: true,
+    explain: "Correct! Lalo had filmed the Bryant Park police incident and sends the footage to the media, which is how the truth comes out."
+  },
+  {
+    q: "At the end of the story, Mae reveals she knew Angel and Iris would eventually sort out their problems.",
+    ans: true,
+    explain: "Correct! In the final chapter, Mae tells them she knew them both and had always believed they would work things out."
+  }
+];
+
+const mcData = [
+  {
+    q: "Where did Iris live before moving to Hartford, Connecticut?",
+    opts: ["Oakland, California", "Weed, California", "Los Angeles, California", "Sacramento, California"],
+    ans: 1,
+    explain: "The Quinn family came from Weed, a small town in northern California right next to Mt. Shasta — a place Iris misses deeply throughout the story."
+  },
+  {
+    q: "What is South End's 'three-strikes-and-you're-out policy'?",
+    opts: [
+      "Three late arrivals lead to detention.",
+      "Three failed tests mean you have to repeat the grade.",
+      "Three incidents of misbehaviour mean a two-week suspension from school.",
+      "Three absences lead to a formal warning letter home."
+    ],
+    ans: 2,
+    explain: "Principal Barnes explains it at the start: three incidents of bad behaviour and you are suspended for two weeks and cannot return to school during that time."
+  },
+  {
+    q: "Why does Dion remind Iris of her brother Matty?",
+    opts: [
+      "He plays basketball very well.",
+      "He has Down syndrome and the same wide-eyed enthusiasm for everything.",
+      "He lives on the same street as Iris.",
+      "He is Angel's best friend at school."
+    ],
+    ans: 1,
+    explain: "Dion is a younger kid who 'goes wild' when things bother him, but also has a special wonder about the world — just like Matty's 'wide-eyed enthusiasm' that Iris misses so much."
+  },
+  {
+    q: "What surprising fact does Iris learn about Mae Gibson in chapter 15?",
+    opts: [
+      "Mae is Angel's grandmother.",
+      "Mae used to be a police officer.",
+      "Mae was one of the Freedom Riders.",
+      "Mae is planning to move out of her house."
+    ],
+    ans: 2,
+    explain: "Mae reveals she was one of the civil rights activists who took part in the Freedom Rides — the very topic Iris and Lalo presented in their Social Studies project."
+  },
+  {
+    q: "How does the truth about who planted evidence in Iris's locker come out?",
+    opts: [
+      "Angel confesses in front of Mr. Barnes.",
+      "Lalo plays a phone recording of a conversation with Kellyann.",
+      "A security camera shows Kellyann at the locker.",
+      "Jason Lee tells the principal what he witnessed."
+    ],
+    ans: 1,
+    explain: "Lalo secretly recorded the conversation. The key detail: Kellyann says 'gym bag' before Iris uses that word — proving she knew exactly what was planted."
+  },
+  {
+    q: "What does Iris's dad say the phrase 'all lives matter' represents?",
+    opts: [
+      "A positive message of unity that most characters in the novel agree with.",
+      "A racist red flag used by people who refuse to face the specific problem of racism.",
+      "A protest chant that was used during the Freedom Rides.",
+      "A slogan Iris's dad invented to help Iris understand racism."
+    ],
+    ans: 1,
+    explain: "Iris's dad explains that saying 'all lives matter' in response to 'Black Lives Matter' is a racist red flag — it's what people say when they want to avoid confronting the real problem of racism against Black people."
+  }
+];
+
+const gapData = [
+  {
+    before: "Iris comes from Weed, a small town in northern",
+    blank: "California",
+    after: "."
+  },
+  {
+    before: "Iris attends",
+    blank: "South End",
+    after: "school in Hartford."
+  },
+  {
+    before: "The Quinn family's new home is on",
+    blank: "Vine Street",
+    after: "."
+  },
+  {
+    before: "Iris first hears about the local park from",
+    blank: "Lalo",
+    after: ", who mentions it while talking about his favourite",
+    blank2: "telenovela",
+    after2: "."
+  },
+  {
+    before: "The park where Iris plays",
+    blank: "basketball",
+    after: "with her new friends is called",
+    blank2: "Bryant Park",
+    after2: "."
+  },
+  {
+    before: "The elderly neighbour who helps Iris settle in is",
+    blank: "Mae Gibson",
+    after: "."
+  },
+  {
+    before: "In chapter 8, police officers carry out a",
+    blank: "stop and search",
+    after: "on Tyrell and Latanya on their way home."
+  },
+  {
+    before: "For their Social Studies project, Iris and Lalo report on the",
+    blank: "Freedom Rides",
+    after: "."
+  },
+  {
+    before: "In chapter 12, Iris discovers that",
+    blank: "Angel",
+    after: "is actually Dion's older sister."
+  },
+  {
+    before: "The little brother Iris lost before the family moved was called",
+    blank: "Matty",
+    after: "."
+  }
+];
+
+let scores = { tf: 0, mc: 0, gap: 0 };
+let checked = { tf: new Array(tfData.length).fill(false), mc: new Array(mcData.length).fill(false), gap: false };
+
+function updateScore() {
+  const total = scores.tf + scores.mc + scores.gap;
+  document.getElementById('score-display').textContent = total + ' / 30';
+}
+
+function normalize(s) {
+  return s.trim().toLowerCase().replace(/[^a-z0-9 ]/g, '');
+}
+
+/* ── TRUE / FALSE ── */
+function buildTF() {
+  const container = document.getElementById('tf-questions');
+  tfData.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'q-card';
+    div.innerHTML =
+      '<div class="q-text"><span class="q-num">' + (i + 1) + '.</span>' + item.q + '</div>' +
+      '<div class="tf-row">' +
+        '<button class="tf-btn" id="tf-' + i + '-T" onclick="checkTF(' + i + ', true)">True</button>' +
+        '<button class="tf-btn" id="tf-' + i + '-F" onclick="checkTF(' + i + ', false)">False</button>' +
+      '</div>' +
+      '<div id="tf-fb-' + i + '" class="feedback"></div>';
+    container.appendChild(div);
+  });
+}
+
+function checkTF(i, chosen) {
+  if (checked.tf[i]) return;
+  checked.tf[i] = true;
+  const correct = tfData[i].ans;
+  const tBtn = document.getElementById('tf-' + i + '-T');
+  const fBtn = document.getElementById('tf-' + i + '-F');
+  const fb = document.getElementById('tf-fb-' + i);
+  tBtn.onclick = null; fBtn.onclick = null;
+  if (chosen === correct) {
+    scores.tf += 1;
+    (chosen ? tBtn : fBtn).classList.add('correct');
+    fb.className = 'feedback fb-correct';
+    fb.textContent = tfData[i].explain;
+  } else {
+    (chosen ? tBtn : fBtn).classList.add('wrong');
+    (correct ? tBtn : fBtn).classList.add('reveal');
+    fb.className = 'feedback fb-wrong';
+    fb.textContent = tfData[i].explain;
+  }
+  fb.style.display = 'block';
+  updateScore();
+}
+
+/* ── MULTIPLE CHOICE ── */
+function buildMC() {
+  const container = document.getElementById('mc-questions');
+  const letters = ['A', 'B', 'C', 'D'];
+  mcData.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'q-card';
+    const optsHtml = item.opts.map((o, j) =>
+      '<button class="mc-opt" id="mc-' + i + '-' + j + '" onclick="checkMC(' + i + ',' + j + ')">' +
+        '<span class="opt-letter">' + letters[j] + '</span>' + o +
+      '</button>'
+    ).join('');
+    div.innerHTML =
+      '<div class="q-text"><span class="q-num">' + (i + 1) + '.</span>' + item.q + '</div>' +
+      '<div class="mc-options">' + optsHtml + '</div>' +
+      '<div id="mc-fb-' + i + '" class="feedback"></div>';
+    container.appendChild(div);
+  });
+}
+
+function checkMC(i, chosen) {
+  if (checked.mc[i]) return;
+  checked.mc[i] = true;
+  const correct = mcData[i].ans;
+  const fb = document.getElementById('mc-fb-' + i);
+  for (let j = 0; j < 4; j++) {
+    const btn = document.getElementById('mc-' + i + '-' + j);
+    if (btn) btn.onclick = null;
+  }
+  const chosenBtn = document.getElementById('mc-' + i + '-' + chosen);
+  const correctBtn = document.getElementById('mc-' + i + '-' + correct);
+  if (chosen === correct) {
+    scores.mc += 2;
+    chosenBtn.classList.add('correct');
+    fb.className = 'feedback fb-correct';
+  } else {
+    chosenBtn.classList.add('wrong');
+    correctBtn.classList.add('reveal');
+    fb.className = 'feedback fb-wrong';
+  }
+  fb.textContent = mcData[i].explain;
+  fb.style.display = 'block';
+  updateScore();
+}
+
+/* ── GAP FILL ── */
+function buildGaps() {
+  const container = document.getElementById('gap-questions');
+  gapData.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'q-card';
+    let html = '<div class="gap-sentence"><span class="q-num">' + (i + 1) + '.</span> ';
+    html += item.before + ' ';
+    html += '<input class="gap-input" id="gap-' + i + '-0" placeholder="…" autocomplete="off" spellcheck="false"> ';
+    if (item.blank2) {
+      html += item.after + ' ';
+      html += '<input class="gap-input" id="gap-' + i + '-1" placeholder="…" autocomplete="off" spellcheck="false"> ';
+      html += item.after2;
+    } else {
+      html += item.after;
+    }
+    html += '</div>';
+    div.innerHTML = html;
+    container.appendChild(div);
+  });
+}
+
+function checkGaps() {
+  if (checked.gap) return;
+  checked.gap = true;
+  document.getElementById('gap-check-btn').disabled = true;
+  document.getElementById('gap-check-btn').style.opacity = '0.5';
+  let correct = 0;
+  let total = 0;
+
+  gapData.forEach((item, i) => {
+    const inp0 = document.getElementById('gap-' + i + '-0');
+    const inp1 = document.getElementById('gap-' + i + '-1');
+
+    const checkInput = (inp, answer) => {
+      if (!inp) return;
+      total++;
+      inp.readOnly = true;
+      if (normalize(inp.value) === normalize(answer)) {
+        inp.classList.add('correct');
+        correct++;
+      } else {
+        inp.classList.add('wrong');
+        inp.value = (inp.value || '(blank)') + '  → ' + answer;
+        inp.style.width = '260px';
+      }
+    };
+
+    checkInput(inp0, item.blank);
+    if (item.blank2) checkInput(inp1, item.blank2);
+  });
+
+  scores.gap = correct;
+  updateScore();
+
+  const fb = document.getElementById('gap-feedback');
+  fb.style.display = 'block';
+  if (correct === total) {
+    fb.className = 'feedback fb-correct';
+    fb.textContent = 'Perfect! All ' + total + ' gaps correct.';
+  } else {
+    fb.className = 'feedback fb-wrong';
+    fb.textContent = correct + ' of ' + total + ' gaps correct. Incorrect answers show the correct answer after "→".';
+  }
+}
+
+/* ── RESET ── */
+function resetAll() {
+  scores = { tf: 0, mc: 0, gap: 0 };
+  checked = { tf: new Array(tfData.length).fill(false), mc: new Array(mcData.length).fill(false), gap: false };
+  document.getElementById('tf-questions').innerHTML = '';
+  document.getElementById('mc-questions').innerHTML = '';
+  document.getElementById('gap-questions').innerHTML = '';
+  document.getElementById('gap-feedback').style.display = 'none';
+  const btn = document.getElementById('gap-check-btn');
+  btn.disabled = false;
+  btn.style.opacity = '1';
+  buildTF(); buildMC(); buildGaps();
+  updateScore();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+buildTF();
+buildMC();
+buildGaps();
+</script>
+</body>
+</html>
